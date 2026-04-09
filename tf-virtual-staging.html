@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Virtual Staging | Mile High AI Labs</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cream: #FEFAF4;
+      --cream-deep: #F5EDD8;
+      --gold: #C8973F;
+      --gold-light: #E8C47A;
+      --gold-dark: #9E7230;
+      --brown-dark: #2C1810;
+      --brown-mid: #5C3A22;
+      --brown-light: #A07850;
+      --white: #FFFFFF;
+      --shadow: rgba(44, 24, 16, 0.12);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      font-family: 'Lato', sans-serif;
+      background-color: var(--cream);
+      color: var(--brown-dark);
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      background-color: var(--white);
+      padding: 16px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 2px 8px var(--shadow);
+      z-index: 100;
+      height: 72px;
+    }
+
+    .header-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--brown-dark);
+      text-decoration: none;
+      letter-spacing: 0.5px;
+    }
+
+    .header-logo small {
+      display: block;
+      font-size: 10px;
+      font-weight: 400;
+      color: var(--gold);
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      margin-top: 2px;
+    }
+
+    nav a {
+      margin-left: 32px;
+      font-size: 13px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      color: var(--brown-dark);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.3s ease;
+    }
+
+    nav a:hover {
+      color: var(--gold);
+    }
+
+    /* ===== BANNER ===== */
+    .banner {
+      background-color: var(--brown-dark);
+      padding-top: 120px;
+      padding-bottom: 60px;
+      text-align: center;
+      margin-top: 72px;
+    }
+
+    .banner-back {
+      display: inline-block;
+      color: var(--gold);
+      text-decoration: none;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-weight: 500;
+      margin-bottom: 16px;
+      transition: color 0.3s ease;
+    }
+
+    .banner-back:hover {
+      color: var(--gold-light);
+    }
+
+    .banner-eyebrow {
+      color: var(--gold-light);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      margin-bottom: 12px;
+      display: block;
+      font-weight: 600;
+    }
+
+    .banner h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 56px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 16px 0 24px;
+      line-height: 1.1;
+    }
+
+    .banner-divider {
+      width: 56px;
+      height: 3px;
+      background-color: var(--gold);
+      margin: 24px auto 24px;
+    }
+
+    .banner-subtitle {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .banner-rooms {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .banner-rooms span {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(200, 151, 63, 0.12);
+      border: 1px solid rgba(200, 151, 63, 0.35);
+      padding: 5px 14px;
+      border-radius: 2px;
+    }
+
+    /* ===== TRANSFORMATION SECTION ===== */
+    .transformations {
+      background-color: var(--white);
+      padding: 80px 48px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .tf-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 32px;
+    }
+
+    .tf-pair {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pair-images {
+      aspect-ratio: 4 / 3;
+      position: relative;
+      overflow: hidden;
+      cursor: ew-resize;
+      background-color: var(--cream-deep);
+      border-radius: 2px;
+    }
+
+    .img-before {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      clip-path: inset(0 50% 0 0);
+      z-index: 2;
+    }
+
+    .img-after {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 1;
+    }
+
+    .slider-divider {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 3px;
+      background-color: var(--white);
+      z-index: 10;
+    }
+
+    .slider-handle {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background-color: var(--white);
+      border: 3px solid var(--gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 11;
+    }
+
+    .slider-arrows {
+      color: var(--gold);
+      font-size: 12px;
+      font-weight: bold;
+    }
+
+    .slider-label {
+      position: absolute;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      z-index: 5;
+    }
+
+    .slider-label.before {
+      top: 10px;
+      left: 10px;
+      background-color: rgba(44, 24, 16, 0.72);
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .slider-label.after {
+      top: 10px;
+      right: 10px;
+      background-color: var(--gold);
+      color: var(--white);
+    }
+
+    .pair-info {
+      padding: 14px 18px;
+      background-color: var(--brown-dark);
+      border-top: 1px solid rgba(200, 151, 63, 0.15);
+    }
+
+    .pair-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 14px;
+      color: var(--white);
+      font-weight: 600;
+    }
+
+    .pair-desc {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      line-height: 1.5;
+      margin-top: 2px;
+    }
+
+    /* ===== CTA BAND ===== */
+    .cta-band {
+      background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown-mid) 100%);
+      padding: 80px 48px;
+      text-align: center;
+    }
+
+    .cta-eyebrow {
+      color: var(--gold-light);
+      text-transform: uppercase;
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      margin-bottom: 12px;
+      display: block;
+      font-weight: 600;
+    }
+
+    .cta-h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: var(--white);
+      margin: 12px 0 24px;
+      line-height: 1.2;
+    }
+
+    .cta-text {
+      font-size: 16px;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto 32px;
+      line-height: 1.6;
+    }
+
+    .cta-contact {
+      margin: 24px 0;
+    }
+
+    .cta-contact a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.3s ease;
+    }
+
+    .cta-contact a:hover {
+      color: var(--gold-light);
+    }
+
+    .cta-button {
+      display: inline-block;
+      margin-top: 32px;
+      padding: 14px 40px;
+      background-color: var(--gold);
+      color: var(--white);
+      text-decoration: none;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.18em;
+      font-size: 12px;
+      border-radius: 2px;
+      transition: background-color 0.3s ease;
+    }
+
+    .cta-button:hover {
+      background-color: var(--gold-light);
+    }
+
+    /* ===== FOOTER ===== */
+    footer {
+      background-color: #1a0e09;
+      padding: 32px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .footer-logo {
+      font-family: 'Playfair Display', serif;
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--white);
+      letter-spacing: 0.5px;
+    }
+
+    .footer-copy {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 768px) {
+      header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px 24px;
+        height: auto;
+      }
+
+      nav {
+        margin-top: 16px;
+      }
+
+      nav a {
+        display: inline-block;
+        margin-left: 16px;
+        margin-right: 0;
+      }
+
+      .banner {
+        padding-top: 100px;
+        padding-bottom: 40px;
+      }
+
+      .banner h1 {
+        font-size: 36px;
+      }
+
+      .tf-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .transformations {
+        padding: 60px 24px;
+      }
+
+      .cta-band {
+        padding: 60px 24px;
+      }
+
+      .cta-h2 {
+        font-size: 28px;
+      }
+
+      footer {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- HEADER -->
+  <header>
+    <a href="index.html#" class="header-logo">
+      Mile High AI Labs
+      <small>Virtual Staging & Design Studio</small>
+    </a>
+    <nav>
+      <a href="index.html#about">About</a>
+      <a href="index.html#services">Services</a>
+      <a href="index.html#listings">Listings</a>
+      <a href="index.html#portfolio">Portfolio</a>
+      <a href="index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <!-- BANNER -->
+  <section class="banner">
+    <a href="index.html#services" class="banner-back">← Back to Services</a>
+    <span class="banner-eyebrow">Our Services</span>
+    <h1>Virtual Staging</h1>
+    <div class="banner-divider"></div>
+    <p class="banner-subtitle">Beautifully staged spaces that attract buyers and drive faster sales — drag the slider to reveal each transformation.</p>
+    <div class="banner-rooms">
+      <span>Living Room</span>
+      <span>Bedroom</span>
+      <span>Office Room</span>
+    </div>
+  </section>
+
+  <!-- TRANSFORMATION SECTION -->
+  <section class="transformations">
+    <div class="tf-grid">
+      <!-- Pair 1 -->
+      <div class="tf-pair">
+        <div class="pair-images">
+          <img class="img-before" src="bedroom(before).jpg" alt="Bedroom Before">
+          <img class="img-after" src="bedroom(after).jpg" alt="Bedroom After">
+          <div class="slider-divider">
+            <div class="slider-handle">
+              <span class="slider-arrows">◀▶</span>
+            </div>
+          </div>
+          <span class="slider-label before">Before</span>
+          <span class="slider-label after">After</span>
+        </div>
+        <div class="pair-info">
+          <div class="pair-title">Bedroom — Virtual Staging</div>
+          <div class="pair-desc">King bed arrangement · Accent wall · Cozy palette</div>
+        </div>
+      </div>
+
+      <!-- Pair 2 -->
+      <div class="tf-pair">
+        <div class="pair-images">
+          <img class="img-before" src="officeroom(before).png" alt="Office Room Before">
+          <img class="img-after" src="officeroom(after).png" alt="Office Room After">
+          <div class="slider-divider">
+            <div class="slider-handle">
+              <span class="slider-arrows">◀▶</span>
+            </div>
+          </div>
+          <span class="slider-label before">Before</span>
+          <span class="slider-label after">After</span>
+        </div>
+        <div class="pair-info">
+          <div class="pair-title">Office Room — Virtual Staging</div>
+          <div class="pair-desc">Executive desk · Built-in shelving · Professional atmosphere</div>
+        </div>
+      </div>
+
+      <!-- Pair 3 -->
+      <div class="tf-pair">
+        <div class="pair-images">
+          <img class="img-before" src="livingroom(before).jpg" alt="Living Room Before">
+          <img class="img-after" src="livingroom(after).png" alt="Living Room After">
+          <div class="slider-divider">
+            <div class="slider-handle">
+              <span class="slider-arrows">◀▶</span>
+            </div>
+          </div>
+          <span class="slider-label before">Before</span>
+          <span class="slider-label after">After</span>
+        </div>
+        <div class="pair-info">
+          <div class="pair-title">Living Room — Virtual Staging</div>
+          <div class="pair-desc">Open concept layout · Modern furnishings · Warm, inviting atmosphere</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BAND -->
+  <section class="cta-band">
+    <span class="cta-eyebrow">Let's Get Started</span>
+    <h2 class="cta-h2">Ready to Transform Your Property?</h2>
+    <p class="cta-text">Contact us today to discuss your virtual staging needs and see how we can help you achieve faster sales.</p>
+    <div class="cta-contact">
+      <p><strong>Phone:</strong> <a href="tel:+13035782580">+1 (303) 578 2580</a></p>
+      <p><strong>Email:</strong> <a href="mailto:services@milehighlabs.ai">services@milehighlabs.ai</a></p>
+    </div>
+    <a href="https://cal.com/milehighailabs/15min" class="cta-button">Book a Consultation</a>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo">Mile High AI Labs</div>
+    <div class="footer-copy">© 2026 Mile High AI Labs. All rights reserved.</div>
+  </footer>
+
+  <!-- SLIDER SCRIPT -->
+  <script>
+    document.querySelectorAll('.pair-images').forEach(container => {
+      const before = container.querySelector('.img-before');
+      const divider = container.querySelector('.slider-divider');
+      let drag = false;
+
+      function set(x) {
+        const r = container.getBoundingClientRect();
+        let p = Math.max(2, Math.min(98, ((x - r.left) / r.width) * 100));
+        before.style.clipPath = `inset(0 ${100 - p}% 0 0)`;
+        divider.style.left = p + '%';
+      }
+
+      container.addEventListener('mousedown', e => {
+        drag = true;
+        set(e.clientX);
+        e.preventDefault();
+      });
+
+      window.addEventListener('mousemove', e => {
+        if (drag) set(e.clientX);
+      });
+
+      window.addEventListener('mouseup', () => {
+        drag = false;
+      });
+
+      container.addEventListener('touchstart', e => {
+        drag = true;
+        set(e.touches[0].clientX);
+      }, { passive: true });
+
+      window.addEventListener('touchmove', e => {
+        if (drag) set(e.touches[0].clientX);
+      }, { passive: true });
+
+      window.addEventListener('touchend', () => {
+        drag = false;
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Mile High AI Labs — Virtual Staging & Design for Real Estate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --cream: #FEFAF4; --cream-deep: #F5EDD8;
+      --gold: #C8973F; --gold-light: #E8C47A; --gold-dark: #9E7230;
+      --brown-dark: #2C1810; --brown-mid: #5C3A22; --brown-light: #A07850;
+      --white: #FFFFFF; --shadow: rgba(44,24,16,0.12);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--brown-dark); line-height: 1.7; }
+
+    /* ── HEADER ── */
+    header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(254,250,244,0.96); backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--cream-deep);
+      padding: 0 48px; height: 72px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 2px 12px var(--shadow);
+    }
+    .logo-area { display: flex; flex-direction: column; }
+    .logo-name { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; color: var(--brown-dark); letter-spacing: 0.04em; line-height: 1; }
+    .logo-tagline { font-size: 10px; font-weight: 300; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gold); margin-top: 3px; }
+    nav { display: flex; gap: 32px; }
+    nav a { text-decoration: none; font-size: 13px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brown-mid); transition: color 0.2s; }
+    nav a:hover { color: var(--gold); }
+
+    /* ── HERO ── */
+    .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; margin-top: 72px; padding-bottom: 80px; }
+    .hero-bg { position: absolute; inset: 0; background: url('hero image.png') center/cover no-repeat; }
+    .hero-overlay { position: absolute; inset: 0; background: linear-gradient(180deg,rgba(44,24,16,0.85) 0%,rgba(44,24,16,0.65) 40%,rgba(44,24,16,0.75) 100%); }
+    .hero-inner { position: relative; z-index: 2; width: 100%; max-width: 1200px; margin: 0 auto; padding: 56px 48px 0; display: flex; flex-direction: column; align-items: center; gap: 0; }
+
+    /* Centered top text */
+    .hero-text { text-align: center; margin-bottom: 36px; }
+    .hero-eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 20px; display: block; }
+    .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(32px,4.5vw,58px); font-weight: 700; color: var(--white); line-height: 1.15; margin-bottom: 0; }
+    .hero-title em { color: var(--gold-light); font-style: italic; }
+
+    /* Carousel — 4:2 ratio (2:1), full container width */
+    .hero-carousel-wrap { position: relative; width: 100%; border-radius: 4px; overflow: hidden; box-shadow: 0 24px 72px rgba(0,0,0,0.5); aspect-ratio: 2/1; }
+    .hero-carousel-wrap img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 0.9s ease; }
+    .hero-carousel-wrap img.active { opacity: 1; }
+    .c-dots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 5; }
+    .c-dots span { width: 8px; height: 8px; border-radius: 50%; background: rgba(255,255,255,0.35); cursor: pointer; transition: all 0.3s; display: block; }
+    .c-dots span.active { background: var(--gold); width: 24px; border-radius: 4px; }
+
+    /* Below carousel: subtitle + CTA */
+    .hero-below { text-align: center; margin-top: 28px; }
+    .hero-sub { font-size: 16px; font-weight: 300; color: rgba(255,255,255,0.85); max-width: 560px; line-height: 1.8; margin: 0 auto 22px; }
+    .hero-btn { display: inline-block; background: var(--gold); color: var(--white); padding: 14px 42px; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; text-decoration: none; transition: background 0.25s, transform 0.2s; }
+    .hero-btn:hover { background: var(--gold-dark); transform: translateY(-2px); }
+
+    /* Scroll indicator — brighter */
+    .hero-scroll { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 8px; color: rgba(255,255,255,0.92); font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; font-weight: 700; }
+    .scroll-line { width: 2px; height: 44px; background: linear-gradient(to bottom, rgba(255,255,255,0.1), var(--gold-light)); animation: pulse 2s ease-in-out infinite; border-radius: 2px; }
+    @keyframes pulse { 0%,100%{opacity:.5; transform:scaleY(0.85)} 50%{opacity:1; transform:scaleY(1)} }
+
+    /* ── SHARED SECTION ── */
+    section { padding: 96px 48px; }
+    .section-inner { max-width: 1100px; margin: 0 auto; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 0.28em; text-transform: uppercase; color: var(--gold); margin-bottom: 14px; display: block; }
+    h2 { font-family: 'Playfair Display', serif; font-size: clamp(28px,4vw,46px); font-weight: 700; color: var(--brown-dark); line-height: 1.2; margin-bottom: 20px; }
+    .divider { width: 56px; height: 3px; background: var(--gold); margin-bottom: 28px; }
+    p { color: var(--brown-mid); font-size: 16px; line-height: 1.8; }
+
+    /* ── ABOUT US ── */
+    .intro-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; margin-top: 56px; }
+    .intro-ba { border-radius: 2px; overflow: hidden; box-shadow: 8px 8px 0 var(--gold-light); }
+
+    /* ── BEFORE/AFTER SLIDER (shared) ── */
+    .pair-images { position: relative; aspect-ratio: 4/3; overflow: hidden; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+    .pair-images.wide { aspect-ratio: 16/7; }
+    .pair-images img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; display: block; }
+    .pair-images .img-before { clip-path: inset(0 50% 0 0); z-index: 2; }
+    .pair-images .img-after { z-index: 1; }
+    .slider-divider { position: absolute; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 3px; background: var(--white); z-index: 10; pointer-events: none; box-shadow: 0 0 8px rgba(0,0,0,0.45); }
+    .slider-handle { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 44px; height: 44px; border-radius: 50%; background: var(--white); box-shadow: 0 2px 16px rgba(0,0,0,0.35); display: flex; align-items: center; justify-content: center; cursor: ew-resize; pointer-events: none; border: 3px solid var(--gold); }
+    .slider-arrows { display: flex; align-items: center; gap: 3px; color: var(--gold); font-size: 12px; font-weight: 900; }
+    .slider-label { position: absolute; top: 10px; z-index: 5; font-family: 'Lato', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; padding: 4px 10px; pointer-events: none; }
+    .slider-label.before { left: 10px; background: rgba(44,24,16,0.72); color: rgba(255,255,255,0.75); }
+    .slider-label.after { right: 10px; background: var(--gold); color: var(--white); }
+    .pair-info { padding: 14px 18px; border-top: 1px solid rgba(200,151,63,0.15); background: var(--brown-dark); }
+    .pair-info .pair-title { font-family: 'Playfair Display', serif; font-size: 14px; color: var(--white); font-weight: 600; }
+    .pair-info .pair-desc { font-size: 11px; color: rgba(255,255,255,0.5); line-height: 1.5; margin-top: 2px; }
+
+    /* ── SERVICES ── */
+    .services-bg { background: var(--cream-deep); }
+    .services-row { display: grid; grid-template-columns: repeat(4,1fr); gap: 24px; margin-top: 52px; }
+    .svc-card { background: var(--white); border-top: 4px solid var(--gold); box-shadow: 0 4px 24px var(--shadow); transition: transform 0.25s, box-shadow 0.25s; display: flex; flex-direction: column; text-decoration: none; color: inherit; padding: 30px 24px 24px; }
+    .svc-card:hover { transform: translateY(-5px); box-shadow: 0 14px 40px var(--shadow); }
+    .svc-icon { margin-bottom: 16px; }
+    .svc-icon svg { width: 52px; height: 52px; }
+    .svc-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--brown-dark); margin-bottom: 12px; font-weight: 700; line-height: 1.25; }
+    .svc-card p { font-size: 13px; line-height: 1.7; color: var(--brown-mid); margin-bottom: 18px; flex: 1; }
+    .svc-includes { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 18px; }
+    .svc-includes span { font-size: 10px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--brown-mid); background: var(--cream-deep); padding: 4px 10px; border-radius: 2px; }
+    .svc-cta { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--gold); padding-top: 16px; border-top: 1px solid var(--cream-deep); margin-top: auto; }
+    .svc-cta svg { width: 13px; height: 13px; transition: transform 0.2s; }
+    .svc-card:hover .svc-cta svg { transform: translateX(4px); }
+
+    /* ── WHO WE SERVE ── */
+    .serve-band { background: var(--brown-dark); padding: 96px 48px; }
+    .serve-inner { max-width: 1100px; margin: 0 auto; }
+    .serve-inner .eyebrow { color: var(--gold-light); }
+    .serve-inner h2 { color: var(--white); }
+    .serve-inner .divider { background: var(--gold-light); }
+    .serve-inner > p { color: rgba(255,255,255,0.65); }
+    .serve-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 52px; }
+    .serve-card { background: rgba(255,255,255,0.04); border: 1px solid rgba(200,151,63,0.25); padding: 36px 28px; transition: border-color 0.25s, transform 0.25s; }
+    .serve-card:hover { border-color: var(--gold); transform: translateY(-4px); }
+    .serve-icon { width: 52px; height: 52px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; margin-bottom: 18px; }
+    .serve-icon svg { width: 26px; height: 26px; }
+    .serve-card h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--white); margin-bottom: 10px; }
+    .serve-card p { font-size: 14px; color: rgba(255,255,255,0.55); line-height: 1.7; margin-bottom: 14px; }
+    .serve-list { list-style: none; }
+    .serve-list li { font-size: 13px; color: rgba(255,255,255,0.7); padding: 4px 0; display: flex; align-items: center; gap: 10px; }
+    .serve-list li::before { content: ''; display: block; width: 6px; height: 6px; background: var(--gold); border-radius: 50%; flex-shrink: 0; }
+
+    /* ── HOW IT WORKS ── */
+    .steps-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 32px; margin-top: 60px; position: relative; }
+    .steps-grid::before { content: ''; position: absolute; top: 28px; left: 12%; right: 12%; height: 2px; background: linear-gradient(to right, var(--gold-light), var(--gold), var(--gold-light)); z-index: 0; }
+    .step { text-align: center; position: relative; z-index: 1; padding: 0 8px; }
+    .step-num { width: 56px; height: 56px; border-radius: 50%; background: var(--gold); color: var(--white); font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; box-shadow: 0 4px 16px rgba(200,151,63,0.4); }
+    .step h3 { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 600; color: var(--brown-dark); margin-bottom: 10px; }
+    .step p { font-size: 13px; line-height: 1.7; }
+
+    /* ── FEATURED LISTINGS — infinite scroll ── */
+    .listings-bg { background: var(--cream-deep); }
+    .listings-track-wrap { margin-top: 48px; overflow: hidden; width: 100%; cursor: grab; }
+    .listings-track-wrap:active { cursor: grabbing; }
+    .listings-track { display: flex; gap: 28px; width: max-content; animation: scroll-listings 22s linear infinite; }
+    .listings-track:hover { animation-play-state: paused; }
+    @keyframes scroll-listings {
+      0%   { transform: translateX(0); }
+      100% { transform: translateX(calc(-3 * (400px + 28px))); }
+    }
+    .listing-card { background: var(--white); overflow: hidden; box-shadow: 0 4px 24px var(--shadow); transition: transform 0.3s, box-shadow 0.3s; text-decoration: none; color: inherit; display: block; width: 400px; flex-shrink: 0; }
+    .listing-card:hover { transform: translateY(-6px); box-shadow: 0 16px 48px var(--shadow); }
+    .listing-card-img { position: relative; aspect-ratio: 16/10; overflow: hidden; }
+    .listing-card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.4s; }
+    .listing-card:hover .listing-card-img img { transform: scale(1.04); }
+    /* Status badge — top right */
+    .listing-status { position: absolute; top: 12px; right: 12px; display: inline-flex; align-items: center; gap: 7px; background: rgba(255,255,255,0.96); backdrop-filter: blur(6px); padding: 5px 13px 5px 10px; border-radius: 20px; font-size: 11px; font-weight: 700; color: var(--brown-dark); letter-spacing: 0.05em; box-shadow: 0 2px 10px rgba(0,0,0,0.14); }
+    .status-dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .status-dot.green { background: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,0.25); }
+    .status-dot.red   { background: #ef4444; box-shadow: 0 0 0 2px rgba(239,68,68,0.25); }
+    .listing-body { padding: 22px; }
+    .listing-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 600; color: var(--brown-dark); margin-bottom: 12px; }
+    .listing-meta { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .listing-meta span { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; background: var(--cream); border: 1px solid var(--cream-deep); font-size: 12px; font-weight: 700; color: var(--brown-dark); letter-spacing: 0.04em; }
+    .listing-meta svg { width: 14px; height: 14px; flex-shrink: 0; }
+    .listing-view { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--gold); margin-top: 4px; }
+
+    /* ── TESTIMONIALS ── */
+    .testimonials-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 32px; margin-top: 52px; }
+    .tcard { background: var(--white); padding: 34px 28px; border-top: 4px solid var(--gold); box-shadow: 0 4px 24px var(--shadow); }
+    .tcard-stars { color: var(--gold); font-size: 14px; margin-bottom: 16px; letter-spacing: 2px; }
+    .tcard-text { font-size: 15px; color: var(--brown-mid); line-height: 1.8; margin-bottom: 22px; font-style: italic; }
+    .tcard-author { display: flex; align-items: center; gap: 14px; }
+    .tcard-avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--gold); display: flex; align-items: center; justify-content: center; color: var(--white); font-family: 'Playfair Display', serif; font-weight: 700; font-size: 16px; flex-shrink: 0; }
+    .tcard-name { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 600; color: var(--brown-dark); }
+    .tcard-role { font-size: 12px; color: var(--brown-light); margin-top: 2px; }
+
+    /* Videos */
+    .videos-section { margin-top: 72px; }
+    .videos-title { font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 600; color: var(--brown-dark); text-align: center; margin-bottom: 32px; }
+    .videos-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+    .video-wrap { position: relative; aspect-ratio: 16/9; overflow: hidden; border-radius: 4px; box-shadow: 0 8px 32px var(--shadow); border: 1px solid rgba(200,151,63,0.25); background: #1a0e09; }
+    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; display: block; }
+
+    /* ── CTA ── */
+    .cta-band { background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown-mid) 100%); padding: 96px 48px; text-align: center; }
+    .cta-band .eyebrow { color: var(--gold-light); }
+    .cta-band h2 { color: var(--white); margin-bottom: 16px; }
+    .cta-band p { color: rgba(255,255,255,0.7); max-width: 540px; margin: 0 auto 40px; }
+    .cta-contacts { display: flex; justify-content: center; gap: 64px; flex-wrap: wrap; margin-bottom: 48px; }
+    .cta-contact-label { font-size: 10px; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-light); margin-bottom: 6px; }
+    .cta-contact-value { font-family: 'Playfair Display', serif; font-size: 17px; color: var(--white); }
+    .cta-btn { display: inline-block; background: var(--gold); color: var(--white); padding: 18px 56px; font-family: 'Lato', sans-serif; font-size: 13px; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; text-decoration: none; transition: background 0.2s, transform 0.2s; }
+    .cta-btn:hover { background: var(--gold-dark); transform: translateY(-2px); }
+
+    /* ── FOOTER ── */
+    footer { background: #1a0e09; padding: 40px 48px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 20px; }
+    .footer-logo { font-family: 'Playfair Display', serif; font-size: 18px; color: var(--white); font-weight: 700; }
+    .footer-copy { font-size: 12px; color: rgba(255,255,255,0.35); letter-spacing: 0.04em; }
+    .footer-social { display: flex; gap: 14px; }
+    .footer-social a { width: 36px; height: 36px; border-radius: 50%; background: rgba(255,255,255,0.06); border: 1px solid rgba(200,151,63,0.3); display: flex; align-items: center; justify-content: center; transition: all 0.2s; text-decoration: none; }
+    .footer-social a:hover { background: var(--gold); border-color: var(--gold); }
+    .footer-social a svg { width: 15px; height: 15px; color: rgba(255,255,255,0.5); }
+    .footer-social a:hover svg { color: var(--white); }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1100px) { .services-row { grid-template-columns: repeat(2,1fr); } }
+    @media (max-width: 900px) {
+      section { padding: 72px 28px; }
+      header { padding: 0 24px; }
+      nav { display: none; }
+      .hero-inner { padding: 40px 24px 0; }
+      .intro-grid { grid-template-columns: 1fr; gap: 40px; }
+      .services-row { grid-template-columns: 1fr; }
+      .serve-grid { grid-template-columns: 1fr; }
+      .steps-grid { grid-template-columns: 1fr 1fr; }
+      .steps-grid::before { display: none; }
+      /* listings-track is responsive by default — no grid override needed */
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .videos-grid { grid-template-columns: 1fr; }
+      .serve-band { padding: 72px 28px; }
+      .cta-band { padding: 72px 28px; }
+    }
+    @media (max-width: 600px) { .steps-grid { grid-template-columns: 1fr; } footer { flex-direction: column; text-align: center; } .cta-contacts { gap: 32px; } }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════ HEADER ══════════════════ -->
+<header>
+  <div class="logo-area">
+    <span class="logo-name">Mile High AI Labs</span>
+    <span class="logo-tagline">Virtual Staging &amp; Design Studio</span>
+  </div>
+  <nav>
+    <a href="#about">About</a>
+    <a href="#services">Services</a>
+    <a href="#listings">Listings</a>
+    <a href="#testimonials">Portfolio</a>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<!-- ══════════════════ HERO ══════════════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-overlay"></div>
+  <div class="hero-inner">
+
+    <!-- Top: Centered eyebrow + title -->
+    <div class="hero-text">
+      <span class="hero-eyebrow">AI-Powered Virtual Design Studio</span>
+      <h1 class="hero-title">Transform Properties <em>Before</em> They're Built</h1>
+    </div>
+
+    <!-- Full-width Auto-play Carousel (3:2 → 2528×1684) -->
+    <div class="hero-carousel-wrap" id="heroCarousel">
+      <img src="Carousel/1.png" alt="Transformation" class="active"/>
+      <img src="Carousel/2.png" alt="Transformation"/>
+      <img src="Carousel/3.png" alt="Transformation"/>
+      <img src="Carousel/4.png" alt="Transformation"/>
+      <img src="Carousel/5.png" alt="Transformation"/>
+      <img src="Carousel/6.png" alt="Transformation"/>
+      <div class="c-dots" id="cDots">
+        <span class="active"></span><span></span><span></span><span></span><span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Below carousel: subtitle + CTA -->
+    <div class="hero-below">
+      <p class="hero-sub">We help real estate professionals, investors, and homeowners visualize the full potential of any property with photorealistic virtual staging, renovation, and remodeling designs.</p>
+      <a href="#listings" class="hero-btn">Explore Transformations</a>
+    </div>
+
+  </div>
+  <div class="hero-scroll"><div class="scroll-line"></div><span>Scroll</span></div>
+</section>
+
+<!-- ══════════════════ ABOUT US ══════════════════ -->
+<section id="about">
+  <div class="section-inner">
+    <span class="eyebrow">About Us</span>
+    <h2>Reimagining Real Estate<br/>with AI Innovation</h2>
+    <div class="divider"></div>
+    <div class="intro-grid">
+      <div>
+        <p style="margin-bottom:20px;">At <strong>Mile High AI Labs</strong>, we blend cutting-edge artificial intelligence with creative design expertise to deliver photorealistic virtual staging and renovation visuals that sell properties faster and at higher prices.</p>
+        <p style="margin-bottom:20px;">Our technology empowers listing agents, property developers, investors, and homeowners to see the true potential of any space — before a single wall is painted or a piece of furniture is moved.</p>
+        <p>Whether you're staging an empty listing, planning a full renovation, or showcasing a commercial space to potential tenants, our AI-powered renders eliminate guesswork and give you the confidence to make bold design decisions.</p>
+      </div>
+      <!-- Before/After slider replaces the GIF -->
+      <div class="intro-ba">
+        <div class="pair-images">
+          <img class="img-before" src="about us (before).jpg" alt="Before Transformation"/>
+          <img class="img-after"  src="about us (after).png"  alt="After Transformation"/>
+          <div class="slider-divider"><div class="slider-handle"><div class="slider-arrows">&#9664;&#9654;</div></div></div>
+          <span class="slider-label before">Before</span>
+          <span class="slider-label after">After</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ SERVICES ══════════════════ -->
+<section class="services-bg" id="services">
+  <div class="section-inner">
+    <span class="eyebrow">Our Services &amp; Transformations</span>
+    <h2>What We Do</h2>
+    <div class="divider"></div>
+    <p style="max-width:680px;">Click any service card to explore the full before &amp; after transformation gallery for that space.</p>
+
+    <div class="services-row">
+
+      <!-- 1. Virtual Staging -->
+      <a href="tf-virtual-staging.html" class="svc-card">
+        <div class="svc-icon"><svg viewBox="0 0 56 56" fill="none" stroke="#2C1810" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="26" width="44" height="16" rx="3" fill="#F5EDD8"/><rect x="10" y="18" width="36" height="10" rx="2" fill="#F5EDD8"/><rect x="3" y="22" width="6" height="20" rx="2" fill="#F5EDD8"/><rect x="47" y="22" width="6" height="20" rx="2" fill="#F5EDD8"/><line x1="10" y1="42" x2="10" y2="46"/><line x1="46" y1="42" x2="46" y2="46"/></svg></div>
+        <h3>Virtual Staging</h3>
+        <p>Transform empty/staged spaces into beautifully furnished rooms that attract buyers and drive faster sales at higher prices.</p>
+        <div class="svc-includes">
+          <span>Living Room</span><span>Bedroom</span><span>Office Room</span>
+        </div>
+        <div class="svc-cta">View Transformations <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+      </a>
+
+      <!-- 2. Virtual Renovation -->
+      <a href="tf-virtual-renovation.html" class="svc-card">
+        <div class="svc-icon"><svg viewBox="0 0 56 56" fill="none" stroke="#2C1810" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="16" width="40" height="28" rx="2" fill="#F5EDD8"/><line x1="8" y1="24" x2="48" y2="24"/><circle cx="20" cy="21" r="3" stroke="#C8973F" stroke-width="1.5"/><circle cx="36" cy="21" r="3" stroke="#C8973F" stroke-width="1.5"/><rect x="14" y="28" width="28" height="12" rx="1" fill="white"/><line x1="14" y1="34" x2="42" y2="34"/></svg></div>
+        <h3>Virtual Renovation</h3>
+        <p>Show the potential of outdated properties with stunning renovation visuals — kitchens, bathrooms, and more.</p>
+        <div class="svc-includes">
+          <span>Kitchen</span><span>Bathroom</span>
+        </div>
+        <div class="svc-cta">View Transformations <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+      </a>
+
+      <!-- 3. Virtual Design -->
+      <a href="tf-virtual-design.html" class="svc-card">
+        <div class="svc-icon"><svg viewBox="0 0 56 56" fill="none" stroke="#2C1810" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="28" cy="26" r="14" fill="#F5EDD8"/><circle cx="28" cy="26" r="6" fill="white" stroke="#C8973F" stroke-width="1.5"/><line x1="28" y1="8" x2="28" y2="12"/><line x1="28" y1="40" x2="28" y2="44"/><line x1="10" y1="26" x2="14" y2="26"/><line x1="42" y1="26" x2="46" y2="26"/><line x1="16" y1="14" x2="19" y2="17"/><line x1="37" y1="35" x2="40" y2="38"/><line x1="40" y1="14" x2="37" y2="17"/><line x1="19" y1="35" x2="16" y2="38"/></svg></div>
+        <h3>Virtual Design</h3>
+        <p>Explore design styles, color palettes, and material finishes before committing to any changes or expenditures.</p>
+        <div class="svc-includes">
+          <span>Sunroom</span><span>Backyard</span><span>Parking Lot</span>
+        </div>
+        <div class="svc-cta">View Transformations <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+      </a>
+
+      <!-- 4. Virtual Remodelling -->
+      <a href="tf-virtual-remodeling.html" class="svc-card">
+        <div class="svc-icon"><svg viewBox="0 0 56 56" fill="none" stroke="#2C1810" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="20" width="44" height="30" rx="1" fill="#F5EDD8"/><polygon points="28,8 6,20 50,20" fill="#F5EDD8" stroke="#2C1810" stroke-width="1.7"/><line x1="14" y1="20" x2="14" y2="50"/><line x1="22" y1="20" x2="22" y2="50"/><line x1="34" y1="20" x2="34" y2="50"/><line x1="42" y1="20" x2="42" y2="50"/><rect x="21" y="36" width="14" height="14" fill="white"/></svg></div>
+        <h3>Virtual Remodeling</h3>
+        <p>Visualize structural changes — complete space transformations for commercial and residential properties.</p>
+        <div class="svc-includes">
+          <span>Commercial Hall</span><span>Room</span>
+        </div>
+        <div class="svc-cta">View Transformations <svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 6h8M6 2l4 4-4 4"/></svg></div>
+      </a>
+
+    </div><!-- end services-row -->
+
+  </div>
+</section>
+
+<!-- ══════════════════ WHO WE SERVE ══════════════════ -->
+<div class="serve-band">
+  <div class="serve-inner">
+    <span class="eyebrow">Who We Serve</span>
+    <h2>Designed for Every<br/>Real Estate Need</h2>
+    <div class="divider"></div>
+    <p>Our AI-powered virtual design services cater to every stakeholder in the real estate ecosystem.</p>
+    <div class="serve-grid">
+      <div class="serve-card">
+        <div class="serve-icon"><svg viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="8" r="4"/><path d="M6 24v-2a6 6 0 0 1 12 0v2"/><path d="M19 8a4 4 0 0 1 0 8"/><path d="M22 22v-2a4.5 4.5 0 0 0-3-4"/></svg></div>
+        <h3>Real Estate Professionals</h3>
+        <p>Help your listings stand out and sell faster with stunning virtual staging and renovation visuals.</p>
+        <ul class="serve-list"><li>Listing Agents &amp; Realtors</li><li>Property Managers</li><li>Landlords</li><li>Commercial Brokers</li></ul>
+      </div>
+      <div class="serve-card">
+        <div class="serve-icon"><svg viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 14 3 6 7"/><polyline points="22 21 22 7 14 11"/><polyline points="6 21 6 7 14 11 14 25"/><polyline points="6 21 14 25 22 21"/></svg></div>
+        <h3>Property Investors &amp; Developers</h3>
+        <p>Visualize renovation ROI and attract buyers or tenants before construction even begins.</p>
+        <ul class="serve-list"><li>Fixers &amp; Flippers</li><li>Real Estate Developers</li><li>Wholesalers</li></ul>
+      </div>
+      <div class="serve-card">
+        <div class="serve-icon"><svg viewBox="0 0 28 28" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22V10l11-7 11 7v12a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 24 9 14 17 14 17 24"/></svg></div>
+        <h3>Homeowners &amp; Buyers</h3>
+        <p>See your dream home before making any commitments — plan remodels with full confidence.</p>
+        <ul class="serve-list"><li>New Home Buyers</li><li>For Sale By Owner (FSBO)</li><li>Homeowners Planning a Remodel</li></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════ HOW IT WORKS ══════════════════ -->
+<section id="process">
+  <div class="section-inner">
+    <span class="eyebrow">The Process</span>
+    <h2>How It Works</h2>
+    <div class="divider"></div>
+    <p style="max-width:580px;">A streamlined four-step journey from imagination to transformation.</p>
+    <div class="steps-grid">
+      <div class="step"><div class="step-num">1</div><h3>Share Your Space</h3><p>Send us photos of your property — interior rooms, exterior views, or vacant spaces you want to transform.</p></div>
+      <div class="step"><div class="step-num">2</div><h3>Design Consultation</h3><p>We discuss your preferred styles, materials, colors, and goals. Our specialists guide you through the options.</p></div>
+      <div class="step"><div class="step-num">3</div><h3>AI Visualization</h3><p>Our AI renders photorealistic images of your transformed space. Review and refine until it's exactly right.</p></div>
+      <div class="step"><div class="step-num">4</div><h3>Deliver &amp; Transform</h3><p>Receive high-resolution renders ready for listings, marketing materials, or guiding your renovation contractor.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ FEATURED LISTINGS ══════════════════ -->
+<section class="listings-bg" id="listings">
+  <div class="section-inner">
+    <span class="eyebrow">Featured Listings</span>
+    <h2>Our Property Transformations</h2>
+    <div class="divider"></div>
+    <p style="max-width:640px;">Click any property below to explore the full listing details, before &amp; after transformations, and virtual staging gallery.</p>
+
+    <div class="listings-track-wrap">
+      <div class="listings-track">
+
+      <!-- 354 S Lincoln St -->
+      <a href="345-s-lincoln-st.html" class="listing-card">
+        <div class="listing-card-img">
+          <img src="featured_listing/354 S Lincoln St/354 S Lincoln St.jpg" alt="354 S Lincoln St"/>
+          <div class="listing-status"><span class="status-dot red"></span>Sold</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Denver, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 3 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,067 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 3471 W Patterson Pl -->
+      <a href="3471-w-patterson-pl.html" class="listing-card">
+        <div class="listing-card-img">
+          <img src="featured_listing/3471 W Patterson Pl/3471 W Patterson Pl.jpg" alt="3471 W Patterson Pl"/>
+          <div class="listing-status"><span class="status-dot green"></span>For Sale</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Littleton, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 2 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,054 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      <!-- 4660 S Idalia Street -->
+      <a href="4660-s-idalia-street.html" class="listing-card">
+        <div class="listing-card-img">
+          <img src="featured_listing/4660 S Idalia Street/4660 S Idalia Street.png" alt="4660 S Idalia Street"/>
+          <div class="listing-status"><span class="status-dot red"></span>Sold</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Aurora, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 3 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,219 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      <!-- ── CLONES for seamless infinite loop ── -->
+      <a href="345-s-lincoln-st.html" class="listing-card" aria-hidden="true" tabindex="-1">
+        <div class="listing-card-img">
+          <img src="featured_listing/354 S Lincoln St/354 S Lincoln St.jpg" alt="354 S Lincoln St"/>
+          <div class="listing-status"><span class="status-dot red"></span>Sold</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Denver, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 3 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,067 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      <a href="3471-w-patterson-pl.html" class="listing-card" aria-hidden="true" tabindex="-1">
+        <div class="listing-card-img">
+          <img src="featured_listing/3471 W Patterson Pl/3471 W Patterson Pl.jpg" alt="3471 W Patterson Pl"/>
+          <div class="listing-status"><span class="status-dot green"></span>For Sale</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Littleton, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 2 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,054 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      <a href="4660-s-idalia-street.html" class="listing-card" aria-hidden="true" tabindex="-1">
+        <div class="listing-card-img">
+          <img src="featured_listing/4660 S Idalia Street/4660 S Idalia Street.png" alt="4660 S Idalia Street"/>
+          <div class="listing-status"><span class="status-dot red"></span>Sold</div>
+        </div>
+        <div class="listing-body">
+          <div class="listing-name">Aurora, CO</div>
+          <div class="listing-meta">
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 3v10"/><path d="M1 6h10a1 1 0 0 1 1 1v6"/><path d="M1 11h12"/><path d="M5 6v5"/></svg> 3 Beds</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 8h12a1 1 0 0 1 1 1v2a3 3 0 0 1-3 3H3a3 3 0 0 1-3-3V9a1 1 0 0 1 1-1z"/><path d="M4 8V4a2 2 0 0 1 4 0"/></svg> 3 Bath</span>
+            <span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="14" height="14" rx="1"/><path d="M1 6h14"/><path d="M6 1v14"/></svg> 2,219 Sq Ft</span>
+          </div>
+          <span class="listing-view">View Full Listing &rarr;</span>
+        </div>
+      </a>
+
+      </div><!-- /listings-track -->
+    </div><!-- /listings-track-wrap -->
+  </div>
+</section>
+
+<!-- ══════════════════ TESTIMONIALS ══════════════════ -->
+<section id="testimonials">
+  <div class="section-inner">
+    <span class="eyebrow">Client Testimonials</span>
+    <h2>What Our Clients Say</h2>
+    <div class="divider"></div>
+    <p style="max-width:600px;">Trusted by real estate professionals, investors, and homeowners across the country.</p>
+    <div class="testimonials-grid">
+      <div class="tcard">
+        <div class="tcard-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="tcard-text">"Mile High AI Labs completely transformed our vacant listing. The virtual staging was so realistic that buyers couldn't believe the rooms were empty during showings. We sold 40% faster!"</p>
+        <div class="tcard-author"><div class="tcard-avatar">JM</div><div><div class="tcard-name">Jessica M.</div><div class="tcard-role">Listing Agent, Denver CO</div></div></div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="tcard-text">"As a fix-and-flipper, seeing the virtual renovation before starting work saved me thousands in design costs. I knew exactly what the finished product would look like before buying materials."</p>
+        <div class="tcard-author"><div class="tcard-avatar">RK</div><div><div class="tcard-name">Robert K.</div><div class="tcard-role">Real Estate Investor</div></div></div>
+      </div>
+      <div class="tcard">
+        <div class="tcard-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="tcard-text">"We were planning a kitchen remodel and couldn't decide on a style. Mile High AI Labs showed us three different design options in 24 hours. It made our decision so much easier!"</p>
+        <div class="tcard-author"><div class="tcard-avatar">ST</div><div><div class="tcard-name">Sarah T.</div><div class="tcard-role">Homeowner</div></div></div>
+      </div>
+    </div>
+    <div class="videos-section">
+      <div class="videos-title">Watch Our Transformations</div>
+      <div class="videos-grid">
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/OPQhA6xuZDk" title="Transformation Video 1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/-sxSXhGJgGs" title="Transformation Video 2" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+        <div class="video-wrap">
+          <iframe src="https://www.youtube.com/embed/HDZnt35RaOU" title="Transformation Video 3" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════ CTA ══════════════════ -->
+<div class="cta-band" id="contact">
+  <span class="eyebrow">Let's Get Started</span>
+  <h2>Ready to Transform<br/>Your Property?</h2>
+  <p>Get a free consultation today. We'll review your space and show you what's possible with our AI-powered virtual design technology.</p>
+  <div class="cta-contacts">
+    <div class="cta-contact"><div class="cta-contact-label">Phone</div><div class="cta-contact-value" style="font-family:'Lato',sans-serif;font-weight:700;letter-spacing:0.04em;">+1 (303) 578 2580</div></div>
+    <div class="cta-contact"><div class="cta-contact-label">Email</div><div class="cta-contact-value">services@milehighlabs.ai</div></div>
+  </div>
+  <a href="https://cal.com/milehighailabs/15min" target="_blank" class="cta-btn">Request Free Consultation</a>
+</div>
+
+<!-- ══════════════════ FOOTER ══════════════════ -->
+<footer>
+  <div class="footer-logo">Mile High AI Labs</div>
+  <div class="footer-copy">&copy; 2026 Mile High AI Labs. All rights reserved.</div>
+  <div class="footer-social">
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg></a>
+    <a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 12a29 29 0 0 0 .46 5.58A2.78 2.78 0 0 0 3.4 19.6c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2A29 29 0 0 0 23 12a29 29 0 0 0-.46-5.58z"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg></a>
+  </div>
+</footer>
+
+<script>
+// ── HERO CAROUSEL AUTO-PLAY ──────────────────────────────────────────────
+(function(){
+  const imgs = document.querySelectorAll('#heroCarousel img');
+  const dots = document.querySelectorAll('#cDots span');
+  let cur = 0;
+  function goTo(i){
+    imgs[cur].classList.remove('active'); dots[cur].classList.remove('active');
+    cur = i; imgs[cur].classList.add('active'); dots[cur].classList.add('active');
+  }
+  dots.forEach((d,i) => d.addEventListener('click', () => goTo(i)));
+  setInterval(() => goTo((cur+1) % imgs.length), 3500);
+})();
+
+// ── BEFORE/AFTER DRAG SLIDERS ────────────────────────────────────────────
+document.querySelectorAll('.pair-images').forEach(container => {
+  const before = container.querySelector('.img-before');
+  const divider = container.querySelector('.slider-divider');
+  let drag = false;
+  function set(x){
+    const r = container.getBoundingClientRect();
+    let p = Math.max(2, Math.min(98, ((x - r.left) / r.width) * 100));
+    before.style.clipPath = `inset(0 ${100-p}% 0 0)`;
+    divider.style.left = p + '%';
+  }
+  container.addEventListener('mousedown', e => { drag=true; set(e.clientX); e.preventDefault(); });
+  window.addEventListener('mousemove', e => { if(drag) set(e.clientX); });
+  window.addEventListener('mouseup', () => { drag=false; });
+  container.addEventListener('touchstart', e => { drag=true; set(e.touches[0].clientX); }, {passive:true});
+  window.addEventListener('touchmove', e => { if(drag) set(e.touches[0].clientX); }, {passive:true});
+  window.addEventListener('touchend', () => { drag=false; });
+});
+</script>
+</body>
+</html>
